@@ -3,8 +3,11 @@ package com.bouyahya.crash.database.controllers
 import com.bouyahya.crash.database.model.Note
 import com.bouyahya.crash.database.repository.NoteRepository
 import org.bson.types.ObjectId
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.time.Instant
 
@@ -18,7 +21,6 @@ class NoteController(
         val title: String,
         val content: String,
         val color: Long,
-        val owner: String
     )
 
     data class NoteResponse(
@@ -30,7 +32,9 @@ class NoteController(
     )
 
     @PostMapping
-    fun save(body: NoteRequest): NoteResponse {
+    fun save(
+        @RequestBody body: NoteRequest
+    ): NoteResponse {
         val note = repository.save(
             Note(
                 id = body.id?.let { ObjectId(it) } ?: ObjectId.get(),
@@ -38,7 +42,7 @@ class NoteController(
                 content = body.content,
                 color = body.color,
                 createdAt = Instant.now(),
-                owner = ObjectId(body.owner)
+                owner = ObjectId()
             )
         )
 
@@ -50,4 +54,22 @@ class NoteController(
             createdAt = Instant.now(),
         )
     }
+
+    @GetMapping
+    fun findByOwnerId(
+        @RequestParam(required = true) ownerId: String
+    ): List<NoteResponse> =
+        repository.findByOwner(ObjectId(ownerId)).map {
+            it.toResponse()
+        }
+
+
+    private fun Note.toResponse(): NoteResponse =
+        NoteResponse(
+            id = id.toHexString(),
+            title = title,
+            content = content,
+            color = color,
+            createdAt = createdAt,
+        )
 }
