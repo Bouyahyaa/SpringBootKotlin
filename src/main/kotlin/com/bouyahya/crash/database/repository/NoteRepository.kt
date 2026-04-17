@@ -5,5 +5,5 @@ import org.bson.types.ObjectId
 import org.springframework.data.mongodb.repository.MongoRepository
 
 interface NoteRepository : MongoRepository<Note, ObjectId> {
-    fun findByOwner(ownerId: ObjectId): List<Note>
+    fun findByOwnerId(ownerId: ObjectId): List<Note>
 }
